@@ -1,5 +1,3 @@
-import React from "react";
-import TopNav from "../../components/layout/top-nav/TopNav";
 import ReviewCard from "./components/review-card/ReviewCard";
 import LeftSidebar from "./components/left-sidebar/LeftSidebar";
 import RightSidebar from "./components/right-sidebar/RightSidebar";
@@ -10,7 +8,6 @@ const Feed = () => {
   return (
     
       <Page>
-        <TopNav />
 
         <Main>
           {/* LeftSidebar */}
