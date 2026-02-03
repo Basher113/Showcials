@@ -1,7 +1,10 @@
 import React from "react";
 import TopNav from "../../components/layout/top-nav/TopNav";
 import ReviewCard from "./components/review-card/ReviewCard";
+import LeftSidebar from "./components/left-sidebar/LeftSidebar";
+import RightSidebar from "./components/right-sidebar/RightSidebar";
 import {  Page, Main, FeedCol } from "./Feed.styles";
+import FeedTabs from "./components/feed-tabs/FeedTabs";
 
 const Feed = () => {
   return (
@@ -11,10 +14,11 @@ const Feed = () => {
 
         <Main>
           {/* LeftSidebar */}
-          <div className="hidden lg:flex">Left Sidebar (next component)</div>
+          <LeftSidebar />
 
           {/* Feed */}
           <FeedCol>
+            <FeedTabs activeTab={"Global Feed"}/>
             <ReviewCard
               poster="https://lh3.googleusercontent.com/aida-public/AB6AXuAW0AmN-Kiy_wiP75-3lDA4a2DurhU1EpV8uygiV1S2y3gF1HIhS8lr_JFJrhQY2g-n3sndenq7TBm7hi6SKmIwgYTof9rbjAZ_eo2SuwQd7pku2U1mXcokTIKybtXK5qDCy3tdZw5P3fl-ZG3uJ8zmRkq9I7C6HclT6kJcHYUnJX9X5LmF572IMbXopdb-S2FdoP0-mFuCE57p5VshRg6P3-XIWc6ddDy3JiYZbu2WE5jyP9TezCfF0TrJO6Q1xaaMSf9dizF47O76"
               title="Stranger Things"
@@ -42,7 +46,7 @@ const Feed = () => {
           </FeedCol>
 
           {/* RightSidebar */}
-          <div className="hidden lg:flex">Right Sidebar (next component)</div>
+          <RightSidebar />
         </Main>
       </Page>
   );
