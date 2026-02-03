@@ -1,4 +1,4 @@
-import styled, { createGlobalStyle } from "styled-components";
+import { createGlobalStyle } from "styled-components";
 
 export const GlobalStyles = createGlobalStyle`
   :root{
@@ -19,7 +19,7 @@ export const GlobalStyles = createGlobalStyle`
 
   body{
     font-family: "Plus Jakarta Sans", sans-serif;
-    background: var(--bg);
+    background: var(--bg-dark);
     color: var(--text);
     min-height: 100vh;
   }
