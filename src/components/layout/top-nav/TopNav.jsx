@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-// import IconButton from "../../ui/IconButton/IconButton";
+import IconButton from "../../ui/icon-button/IconButton";
 import Avatar from "../../ui/avatar/Avatar";
 import SearchInput from "../../ui/search-input/SearchInput";
 import { Header, HeaderInner, Brand, BrandIcon, Left, Right, SearchContainer } from "./TopNav.styles";
-
+import { Bell, CirclePlus } from "lucide-react";
 const TopNav = () => {
   const [search, setSearch] = useState("");
 
@@ -42,8 +42,8 @@ const TopNav = () => {
         </Left>
 
         <Right>
-          {/* <IconButton icon="notifications" />
-          <IconButton icon="add_circle" /> */}
+          <IconButton icon={<Bell />} />
+          <IconButton icon={<CirclePlus />} />
           <Avatar src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkyZ8hA7lncnsaDAn3_R5npAmrf3OX2wwsfDs0J1Efzz1d71HmRPcF7R5QRVyP2pn_4kIGNr8y469IlSy1qihQ7mZsjt-pfuJflgRxcGHrmk92JbH5Tk9DHyzS4GTxETGiYWmoOVKmzdfcm7cseTsuQmllXLSP3cn6PkpZPo9FFNwPY44_6fA5PtQo4wmFmhMQx2u5_Jzcnwrr3pzTkZiozIYNSBHI4ssxigKSorSzPY9HEg19aLpiAw1wV1Zj4VOip1KY9OxyVKag" />
         </Right>
       </HeaderInner>
