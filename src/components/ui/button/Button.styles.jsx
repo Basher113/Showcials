@@ -20,17 +20,23 @@ export const StyledButton = styled.button`
   ${(p) =>
     p.size === "sm" &&
     css`
-      height: 36px;
-      padding: 0 14px;
+      padding: 12px 14px;
       font-size: 13px;
+      border-radius: 10px;
+    `}
+  
+  ${(p) =>
+    p.size === "lg" &&
+    css`
+      padding: 1rem 18px;
+      font-size: 16px;
       border-radius: 10px;
     `}
 
   ${(p) =>
     (!p.size || p.size === "md") &&
     css`
-      height: 40px;
-      padding: 0 18px;
+      padding: 14px 18px;
       font-size: 14px;
       border-radius: 10px;
     `}
