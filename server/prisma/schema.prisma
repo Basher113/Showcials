@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+/// Type of content available in the system
+enum ShowType {
+  SHOW
+  MOVIE
+  ANIME
+}
+
+/// Status of a content item in a user's watchlist
+enum WatchStatus {
+  WATCHING
+  COMPLETED
+  PLAN_TO_WATCH
+}
+
+/// Status of a friendship relationship
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}
+
+/// Status of a content recommendation
+enum RecommendationStatus {
+  PENDING
+  ACCEPTED
+  WATCHED
+  DISMISSED
+}
+
+/// Rating scale for reviews (1–5 stars)
+enum ReviewRating {
+  ONE
+  TWO
+  THREE
+  FOUR
+  FIVE
+}
+
+// ============================================
+// MODELS
+// ============================================
+
+model User {
+  id        String @id @default(uuid())
+  clerkId   String @unique
+  username  String @unique
+  email     String @unique
+  avatar    String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  reviews                 Review[]
+  reviewLikes             ReviewLike[]
+  watchlist               WatchlistItem[]
+  favorites               FavoriteShow[]
+  recommendationsSent     Recommendation[] @relation("RecommendationRequester")
+  recommendationsReceived Recommendation[] @relation("RecommendationRecipient")
+  friendshipRequests      Friendship[]     @relation("FriendshipRequester")
+  friendshipReceived      Friendship[]     @relation("FriendshipRecipient")
+
+  @@index([username])
+  @@index([email])
+  @@map("users")
+}
+
+model Show {
+  id          Int      @id @default(autoincrement())
+  tmdbId      Int      @unique
+  title       String
+  slug        String   @unique
+  type        ShowType
+  releaseYear Int?
+  overview    String?  @db.Text
+  posterUrl   String?
+  backdropUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  // Relations
+  reviews         Review[]
+  watchlist       WatchlistItem[]
+  favorites       FavoriteShow[]
+  recommendations Recommendation[]
+
+  @@index([type, releaseYear])
+  @@index([tmdbId])
+  @@map("shows")
+}
+
+model Review {
+  id         String      @id @default(uuid())
+  userId     String
+  showId     Int
+  rating     ReviewRating
+  reviewText String?     @db.Text
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  deletedAt  DateTime?
+
+  // Relations
+  user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  show  Show @relation(fields: [showId], references: [id], onDelete: Cascade)
+  likes ReviewLike[]
+
+  @@unique([userId, showId])
+  @@index([showId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([showId, createdAt(sort: Desc)])
+  @@map("reviews")
+}
+
+model ReviewLike {
+  id        String   @id @default(uuid())
+  reviewId  String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, userId])
+  @@index([reviewId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("review_likes")
+}
+
+model WatchlistItem {
+  id          String      @id @default(uuid())
+  userId      String
+  showId      Int
+  status      WatchStatus @default(PLAN_TO_WATCH)
+  watchedDate DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  deletedAt   DateTime?
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  show Show @relation(fields: [showId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, showId])
+  @@index([userId, status])
+  @@index([showId, status])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("watchlist_items")
+}
+
+model FavoriteShow {
+  id        String   @id @default(uuid())
+  userId    String
+  showId    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  show Show @relation(fields: [showId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, showId])
+  @@index([userId])
+  @@index([showId])
+  @@map("favorite_shows")
+}
+
+model Recommendation {
+  id           String               @id @default(uuid())
+  requesterId  String
+  recipientId  String
+  showId       Int
+  message      String?              @db.Text
+  status       RecommendationStatus @default(PENDING)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  deletedAt    DateTime?
+
+  // Relations
+  requester User @relation("RecommendationRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient User @relation("RecommendationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  show      Show @relation(fields: [showId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, recipientId, showId])
+  @@index([recipientId, status])
+  @@index([requesterId])
+  @@map("recommendations")
+}
+
+model Friendship {
+  id          String           @id @default(uuid())
+  requesterId String
+  recipientId String
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+
+  // Relations
+  requester User @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient User @relation("FriendshipRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, recipientId])
+  @@index([recipientId, status])
+  @@index([requesterId, status])
+  @@map("friendships")
+}
