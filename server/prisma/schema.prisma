@@ -80,7 +80,7 @@ model User {
 }
 
 model Show {
-  id          Int      @id @default(autoincrement())
+  id          String @id @default(uuid())
   tmdbId      Int      @unique
   title       String
   slug        String   @unique
@@ -107,7 +107,7 @@ model Show {
 model Review {
   id         String      @id @default(uuid())
   userId     String
-  showId     Int
+  showId     String
   rating     ReviewRating
   reviewText String?     @db.Text
   createdAt  DateTime    @default(now())
@@ -147,7 +147,7 @@ model ReviewLike {
 model WatchlistItem {
   id          String      @id @default(uuid())
   userId      String
-  showId      Int
+  showId      String
   status      WatchStatus @default(PLAN_TO_WATCH)
   watchedDate DateTime?
   createdAt   DateTime    @default(now())
@@ -168,7 +168,7 @@ model WatchlistItem {
 model FavoriteShow {
   id        String   @id @default(uuid())
   userId    String
-  showId    Int
+  showId    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deletedAt DateTime?
@@ -187,7 +187,7 @@ model Recommendation {
   id           String               @id @default(uuid())
   requesterId  String
   recipientId  String
-  showId       Int
+  showId       String
   message      String?              @db.Text
   status       RecommendationStatus @default(PENDING)
   createdAt    DateTime             @default(now())
