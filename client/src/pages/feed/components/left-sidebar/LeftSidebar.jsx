@@ -1,12 +1,14 @@
 import { House, CircleSlash, Bookmark, Star } from "lucide-react";
 
 import { Aside, Nav, NavItem, Divider, } from "./LeftSidebar.styles";
+import { useTheme } from "styled-components";
 const LeftSidebar = () => {
+  const theme = useTheme();
   return (
     <Aside>
       <Nav>
         <NavItem active href="#">
-          <House color="white">home</House>
+          <House color={theme.text} >home</House>
           Feed
         </NavItem>
 

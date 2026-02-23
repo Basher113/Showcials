@@ -2,33 +2,41 @@ import { createGlobalStyle } from "styled-components";
 
 export const GlobalStyles = createGlobalStyle`
   :root{
-    --primary: #7f13ec;
-    --bg: #f7f6f8;
-    --bg-dark: #0a0a0a;
-    --surface: #f1f5f9;
-    --surface-dark: #191022;
-    --surface-2: #e2e8f0;
-    --surface-2-dark: #302839;
-    --border: rgba(226,232,240,1);
-    --border-dark: #302839;
-    --text: #0f172a;
+    --primary: #666666;
+
+    --bg: #ffffff;
+    --bg-dark: #1A1A1A;
+
+    --surface: #f5f5f5;
+    --surface-dark: #242424;
+
+    --surface-2: #e5e5e5;
+    --surface-2-dark: #333333;
+
+    --border: rgba(0,0,0,0.1);
+    --border-dark: #333333;
+
+    --text: #111111;
     --text-dark: #ffffff;
-    --text-muted: #64748b;
-    --text-muted-dark: #ab9db9;
+
+    --text-muted: #6b7280;       /* slate-500 */
+    --text-muted-dark: #9ca3af;  /* slate-400 */
+
+    --star-filled: #E5E5E5;
+    --star-empty: #4B5563;
+  }
+
+  *{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
   }
 
   body{
     font-family: "Plus Jakarta Sans", sans-serif;
     background: var(--bg-dark);
-    color: var(--text);
+    color: var(--text-dark);
     min-height: 100vh;
-  }
-
-  /* material icons fill toggle */
-  .material-symbols-outlined{
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  }
-  .filled-icon{
-    font-variation-settings: 'FILL' 1;
+    -webkit-font-smoothing: antialiased;
   }
 `;

@@ -6,7 +6,7 @@ export const Aside = styled.aside`
   @media (min-width: 1024px) {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
 
     position: sticky;
     top: 100px;
@@ -17,7 +17,7 @@ export const Aside = styled.aside`
 export const Nav = styled.nav`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
 `;
 
 export const NavItem = styled.a`
@@ -25,51 +25,69 @@ export const NavItem = styled.a`
   align-items: center;
   gap: 12px;
 
-  padding: 12px 16px;
-  border-radius: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
   text-decoration: none;
 
-  font-weight: ${(p) => (p.active ? 800 : 600)};
-  background: ${(p) => (p.active ? "var(--primary)" : "transparent")};
-  color: ${(p) => (p.active ? "white" : "var(--text-muted-dark)")};
+  font-size: 14px;
+  font-weight: ${({ active }) => (active ? 600 : 500)};
+  letter-spacing: -0.01em;
 
-  transition: all 0.2s ease;
+  background: ${({ active, theme }) => (active ? theme.surface2 : "transparent")};
+  color: ${({ active, theme }) => (active ? theme.text : theme.textSub)};
+
+  transition: color 0.18s ease, background 0.18s ease;
 
   &:hover {
-    background: ${(p) => (p.active ? "var(--primary)" : "rgba(127, 19, 236, 0.12)")};
-    color: ${(p) => (p.active ? "white" : "var(--primary)")};
+    background: ${({ theme }) => theme.surface2};
+    color: ${({ theme }) => theme.text};
   }
 
-  span {
-    font-size: 22px;
-  }
-
-  & > i {
-    color: ${(p) => (p.active ? "white" : "")}
+  svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
   }
 `;
 
 export const Divider = styled.div`
   height: 1px;
-  background: var(--border-dark);
-  margin: 6px 16px;
+  background: ${({ theme }) => theme.borderStrong};
 `;
 
 export const Block = styled.div`
-  padding: 0 16px;
+  padding: 0 12px;
 `;
 
-export const BlockTitle = styled.h3`
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+export const BlockTitle = styled.h4`
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-muted-dark);
-  margin: 0 0 14px 0;
+  color: ${({ theme }) => theme.textSub};
+  margin: 0 0 12px 0;
 `;
 
 export const Tags = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px;
+`;
+
+export const Tag = styled.span`
+  padding: 4px 10px;
+  border: 1px solid ${({ theme }) => theme.borderStrong};
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  color: ${({ theme }) => theme.textSub};
+  cursor: pointer;
+  background: ${({ theme }) => theme.surface};
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+
+  &:hover {
+    color: ${({ theme }) => theme.text};
+    border-color: ${({ theme }) => theme.borderHover};
+    background: ${({ theme }) => theme.surface2};
+  }
 `;

@@ -1,6 +1,6 @@
-import React from "react";
+import { useTheme } from "styled-components";
 import Button from "../../../../components/ui/button/Button"
-import { Heart, MessageSquare, Star } from "lucide-react";
+import { Heart, MessageSquare, Star,  } from "lucide-react";
 import {
   Card,
   Media,
@@ -26,6 +26,7 @@ const ReviewCard = ({
   comments,
   liked = false,
 }) => {
+  const theme = useTheme();
   return (
     <Card>
       <Media>
@@ -34,11 +35,11 @@ const ReviewCard = ({
           <Stars>
             {Array.from({ length: 5 }).map((_, i) => (
               <Star
+                size={16}
                 key={i}
-                fill={i < rating ? "#facc15" : ""}
+                fill={i < rating ? "white" : ""}
                 stroke="none"
-                
-                style={{ color: i < rating ? "#facc15" : "#64748b" }}
+                color={theme.surface}
               >
               </Star>
             ))}
@@ -60,7 +61,7 @@ const ReviewCard = ({
         <Footer>
           <Actions>
             <ActionBtn active={liked}>
-              <Heart fill={liked ? "var(--primary)" : "None"}>
+              <Heart fill={liked ? theme.text : "none"}>
                 favorite
               </Heart>
               <b>{likes}</b>

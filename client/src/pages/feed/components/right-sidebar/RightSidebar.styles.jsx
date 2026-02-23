@@ -6,122 +6,139 @@ export const Aside = styled.aside`
   @media (min-width: 1024px) {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
 
     position: sticky;
     top: 100px;
     height: fit-content;
   }
+
+  
 `;
 
 export const Widget = styled.section`
-  background: var(--surface-dark);
-  border-radius: 18px;
-  border: 1px solid var(--border-dark);
-  padding: 24px;
+  background: ${({ theme }) => theme.surface};
+  border-radius: 12px;
+  border: 1px solid ${({ theme }) => theme.borderStrong};
+  padding: 20px;
+
+ 
 `;
 
 export const WidgetTitle = styled.h3`
-  font-size: 18px;
-  font-weight: 900;
-  margin: 0 0 18px 0;
-  color: var(--text-dark);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.textSub};
+  margin: 0 0 16px 0;
+
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
 
-  span {
-    color: var(--primary);
+  svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
   }
 `;
 
 export const TrendingList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 14px;
 `;
 
 export const TrendingItem = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 9px 0;
   cursor: pointer;
-  color: var(--text-dark);
+  border-bottom: 1px solid ${({ theme }) => theme.border};
+  transition: opacity 0.18s ease;
 
-  &:hover p {
-    color: var(--primary);
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &:hover {
+    opacity: 0.6;
   }
 `;
 
+export const TrendingRank = styled.span`
+  font-size: 20px;
+  line-height: 1;
+  color: transparent;
+  width: 20px;
+  flex-shrink: 0;
+  -webkit-text-stroke: 1.5px ${({ theme }) => theme.borderStrong};
+`;
+
 export const Poster = styled.div`
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
   overflow: hidden;
-  background: var(--surface-2);
+  background: ${({ theme }) => theme.surface2};
+  border: 1px solid ${({ theme }) => theme.border};
   flex-shrink: 0;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.25s ease;
-  }
-
-  ${TrendingItem}:hover & img {
-    transform: scale(1.1);
+    display: block;
   }
 `;
 
 export const TrendMeta = styled.div`
+  flex: 1;
+  min-width: 0;
+
   p {
-    margin: 0;
-    font-weight: 800;
-    font-size: 14px;
-    line-height: 1.2;
-    transition: color 0.2s ease;
+    margin: 0 0 2px 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: ${({ theme }) => theme.text};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.18s ease;
   }
 
   small {
-    color: var(--text-muted);
-    font-weight: 600;
+    font-size: 11.5px;
+    color: ${({ theme }) => theme.textSub};
   }
 `;
 
-export const LinkButton = styled.button`
-  width: 100%;
-  margin-top: 18px;
-  height: 40px;
-  border-radius: 12px;
-
-  border: none;
-  cursor: pointer;
-  background: transparent;
-  font-weight: 900;
-  color: var(--primary);
-
-  &:hover {
-    background: rgba(127, 19, 236, 0.12);
-  }
-`;
 
 export const FooterLinks = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 0 8px;
+  gap: 8px 12px;
+  padding: 0 2px;
 
   font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-weight: 500;
+  color: ${({ theme }) => theme.textMuted};
 
   a {
     text-decoration: none;
     color: inherit;
+    transition: color 0.18s ease;
 
     &:hover {
-      color: var(--primary);
+      color: ${({ theme }) => theme.textSub};
     }
+  }
+
+  span {
+    width: 100%;
+    margin-top: 2px;
   }
 `;

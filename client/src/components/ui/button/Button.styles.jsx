@@ -4,73 +4,81 @@ export const StyledButton = styled.button`
   border: none;
   outline: none;
   cursor: pointer;
-  font-weight: 700;
-  transition: all 0.2s ease;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: all 0.45s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 
-  ${(p) =>
-    p.fullWidth &&
+  ${({ fullWidth }) =>
+    fullWidth &&
     css`
       width: 100%;
     `}
 
-  ${(p) =>
-    p.size === "sm" &&
+  ${({ size }) =>
+    size === "sm" &&
     css`
-      padding: 12px 14px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    `}
+
+  ${({ size }) =>
+    (!size || size === "md") &&
+    css`
+      padding: 8px 20px;
       font-size: 13px;
-      border-radius: 10px;
-    `}
-  
-  ${(p) =>
-    p.size === "lg" &&
-    css`
-      padding: 1rem 18px;
-      font-size: 16px;
-      border-radius: 10px;
+      border-radius: 8px;
     `}
 
-  ${(p) =>
-    (!p.size || p.size === "md") &&
+  ${({ size }) =>
+    size === "lg" &&
     css`
-      padding: 14px 18px;
-      font-size: 14px;
-      border-radius: 10px;
+      padding: 11px 24px;
+      font-size: 15px;
+      border-radius: 8px;
     `}
 
-  ${(p) =>
-    p.variant === "primary" &&
+  /* ── Variants ── */
+
+  ${({ variant, theme }) =>
+    (!variant || variant === "primary") &&
     css`
-      background: var(--primary);
-      color: white;
+      background: ${theme.text};
+      color: ${theme.bg};
+      border: 1.5px solid ${theme.text};
 
       &:hover {
-        filter: brightness(1.1);
+        background: ${theme.surface2};
+        color: ${theme.text};
       }
     `}
 
-  ${(p) =>
-    p.variant === "ghost" &&
+  ${({ variant, theme }) =>
+    variant === "ghost" &&
     css`
       background: transparent;
-      color: var(--text-muted);
+      color: ${theme.textSub};
+      border: 1px solid transparent;
 
       &:hover {
-        color: var(--primary);
+        color: ${theme.text};
       }
     `}
 
-  ${(p) =>
-    p.variant === "light" &&
+  ${({ variant, theme }) =>
+    variant === "light" &&
     css`
-      background: var(--surface-2);
-      color: var(--text);
+      background: ${theme.surface2};
+      color: ${theme.text};
+      border: 1px solid ${theme.borderStrong};
 
       &:hover {
-        background: rgba(127, 19, 236, 0.15);
+        background: ${theme.surface};
+        border-color: ${theme.borderHover};
       }
     `}
 `;

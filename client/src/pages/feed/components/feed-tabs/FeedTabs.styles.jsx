@@ -6,10 +6,9 @@ export const TabsWrap = styled.div`
 
 export const TabsRow = styled.div`
   display: flex;
-  gap: 28px;
+  gap: 0;
   overflow-x: auto;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--border-dark);
+  border-bottom: 1px solid ${({ theme }) => theme.borderStrong};
 
   &::-webkit-scrollbar {
     display: none;
@@ -21,18 +20,54 @@ export const Tab = styled.button`
   background: transparent;
   cursor: pointer;
 
-  padding: 10px 0 14px;
+  padding: 12px 0;
+  margin-right: 28px;
   white-space: nowrap;
 
-  font-weight: 800;
-  font-size: 14px;
-  color: ${(p) => (p.active ? "var(--text-dark)" : "var(--text-muted-dark)")};
+  font-size: 13.5px;
+  font-weight: ${({ active }) => (active ? 600 : 500)};
+  letter-spacing: -0.01em;
 
-  border-bottom: 3px solid ${(p) => (p.active ? "var(--primary)" : "transparent")};
+  color: ${({  theme }) => theme.text };
 
-  transition: all 0.2s ease;
+  /* Sliding bottom indicator */
+  position: relative;
+  margin-bottom: -1px;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: ${({ theme }) => theme.text};
+
+    transform: scaleX(${({ active }) => (active ? 1 : 0)});
+    transform-origin: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.2s ease;
+    opacity: ${({ active }) => (active ? 1 : 0)};
+  }
+
+  transition: color 0.18s ease;
 
   &:hover {
-    color: var(--primary);
+    color: ${({ theme }) => theme.text};
+
+    &::after {
+      transform: scaleX(1);
+      opacity: 0.3;
+    }
   }
+
+  /* Don't dim the hover indicator if already active */
+  ${({ active }) =>
+    active &&
+    `
+    &:hover::after {
+      opacity: 1;
+    }
+  `}
 `;

@@ -25,11 +25,11 @@ export const routes = [
     element: <Auth />,
     children: [
       {
-        path: "sign-up",
+        path: "sign-up/*",
         element: <Signup />
       },
       {
-        path: "sign-in",
+        path: "sign-in/*",
         element: <Signin />
       }
     ]

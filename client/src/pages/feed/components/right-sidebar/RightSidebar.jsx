@@ -8,9 +8,9 @@ import {
   TrendingItem,
   Poster,
   TrendMeta,
-  LinkButton,
   FooterLinks,
 } from "./RightSidebar.styles";
+import Button from "../../../../components/ui/button/Button";
 
 const RightSidebar = () => {
   const trends = [
@@ -53,8 +53,9 @@ const RightSidebar = () => {
           ))}
         </TrendingList>
 
-        <LinkButton>View Ranking</LinkButton>
+        
       </Widget>
+      <Button variant="primary">View Ranking</Button>
 
       
 

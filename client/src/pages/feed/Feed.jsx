@@ -6,13 +6,10 @@ import FeedTabs from "./components/feed-tabs/FeedTabs";
 
 const Feed = () => {
   return (
-    
       <Page>
-
         <Main>
           {/* LeftSidebar */}
           <LeftSidebar />
-
           {/* Feed */}
           <FeedCol>
             <FeedTabs activeTab={"Global Feed"}/>

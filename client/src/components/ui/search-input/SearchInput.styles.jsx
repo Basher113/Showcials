@@ -8,7 +8,7 @@ export const SearchWrap = styled.div`
   display: flex;
   align-items: stretch;
 
-  border: 1px solid transparent;
+  border: 1px solid ${({theme}) => theme.borderStrong};
   transition: border 0.2s ease;
 
   &:focus-within {

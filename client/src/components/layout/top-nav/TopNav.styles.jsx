@@ -6,15 +6,12 @@ export const Header = styled.header`
   z-index: 50;
 
   width: 100%;
-  border-bottom: 1px solid var(--border-dark);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid ${({ theme }) => theme.borderStrong};
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 
-  background: rgba(10, 10, 10, 0.8);
+  background: ${({ theme }) => theme.headerBg};
   padding: 12px 16px;
-
-  @media (prefers-color-scheme: dark) {
-    background: rgba(10, 10, 10, 0.8);
-  }
 `;
 
 export const HeaderInner = styled.div`
@@ -31,37 +28,37 @@ export const Brand = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--primary);
 
   h2 {
-    font-size: 20px;
-    font-weight: 800;
+    font-size: 22px;
+    font-weight: 400;
     letter-spacing: -0.02em;
-    color: var(--text-dark);
+    color: ${({ theme }) => theme.text};
   }
 `;
 
 export const BrandIcon = styled.div`
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
+  color: ${({ theme }) => theme.text};
 `;
 
 export const Left = styled.div`
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
 `;
 
 export const Right = styled.div`
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
 `;
 
 export const SearchContainer = styled.div`
-    min-width: 320px;
-
-    @media (max-width: 1024px) {
-        display: none;
-    }
-`
+  flex: 1;
+  max-width: 380px;
+  @media (max-width: 1024px) {
+    display: none;
+  }
+`;
