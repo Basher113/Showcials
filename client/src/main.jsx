@@ -17,7 +17,18 @@ if (!PUBLISHABLE_KEY) {
 }
 
 const router = createBrowserRouter(routes)
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+});
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -6,6 +6,7 @@ export const Card = styled.article`
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.borderStrong};
   transition: box-shadow 0.28s ease, transform 0.28s ease, border-color 0.28s ease;
+  cursor: pointer;
 
   &:hover {
     transform: translateY(-2px);
@@ -16,10 +17,9 @@ export const Card = styled.article`
 
 export const Media = styled.div`
   position: relative;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
   cursor: pointer;
-
+  aspect-ratio: 16 / 9;
   img {
     width: 100%;
     height: 100%;

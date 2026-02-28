@@ -40,15 +40,6 @@ enum RecommendationStatus {
   DISMISSED
 }
 
-/// Rating scale for reviews (1–5 stars)
-enum ReviewRating {
-  ONE
-  TWO
-  THREE
-  FOUR
-  FIVE
-}
-
 // ============================================
 // MODELS
 // ============================================
@@ -105,13 +96,13 @@ model Show {
 }
 
 model Review {
-  id         String      @id @default(uuid())
+  id         String   @id @default(uuid())
   userId     String
   showId     String
-  rating     ReviewRating
-  reviewText String?     @db.Text
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  rating     Int      // 1-5 star rating
+  reviewText String?  @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
   deletedAt  DateTime?
 
   // Relations

@@ -1,25 +1,22 @@
 import styled from "styled-components";
+
 export const Wrapper = styled.div`
   padding: 2rem;
 `;
 
 export const SearchContainer = styled.div`
   width: 100%;
-  
 
-  &  input {
+  & input {
     padding: 1.5rem 1rem 1.5rem 8px;
     font-size: 1.2rem;
+
     &::placeholder {
-    
       font-size: 1.2rem;
+      color: ${({ theme }) => theme.textSub};
     }
-
-    
   }
-
-  
-`
+`;
 
 export const ChipsRow = styled.div`
   display: flex;
@@ -35,36 +32,37 @@ export const ChipsRow = styled.div`
     background: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    background: var(--surface-2-dark);
+    background: ${({ theme }) => theme.surface2};
     border-radius: 999px;
   }
 `;
 
 export const Chip = styled.button`
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font-weight: ${(p) => (p.$active ? 800 : 600)};
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 100px;
+  border: 1px solid ${({ $active, theme }) => ($active ? "transparent" : theme.borderStrong)};
+  font-family: inherit;
+  font-weight: ${({ $active }) => ($active ? 600 : 500)};
   font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
 
-  background: ${(p) => (p.$active ? "var(--primary)" : "var(--surface-2-dark)")};
-  color: ${(p) => (p.$active ? "white" : "#ab9db9")};
+  background: ${({ $active, theme }) => ($active ? theme.text : theme.surface)};
+  color: ${({ $active, theme }) => ($active ? theme.bg : theme.textSub)};
 
   &:hover {
-    background: ${(p) => (p.$active ? "var(--primary)" : "#40364d")};
-    color: var(--text-dark);
+    background: ${({ $active, theme }) => ($active ? theme.text : theme.surface2)};
+    color: ${({ $active, theme }) => ($active ? theme.bg : theme.text)};
+    border-color: ${({ $active, theme }) => ($active ? "transparent" : theme.borderHover)};
   }
 `;
 
 export const ContentGrid = styled.div`
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: 1fr 300px;
   gap: 32px;
-  
 
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
@@ -73,10 +71,11 @@ export const ContentGrid = styled.div`
 
 export const Main = styled.div`
   flex: 1;
+  min-width: 0;
 `;
 
 export const Sidebar = styled.aside`
-  width: 320px;
+  width: 300px;
 
   @media (max-width: 1024px) {
     width: 100%;
@@ -90,65 +89,73 @@ export const SectionHeader = styled.div`
   padding: 18px 0 12px;
 
   h2 {
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--text-dark);
+    font-family: "DM Serif Display", Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: ${({ theme }) => theme.text};
     margin: 0;
+    letter-spacing: -0.02em;
   }
 
   a {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: ${({ theme }) => theme.textSub};
     text-decoration: none;
+    transition: color 0.18s ease;
 
     &:hover {
-      text-decoration: underline;
+      color: ${({ theme }) => theme.text};
     }
   }
 `;
 
 export const ShowsGrid = styled.div`
   display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 `;
 
 export const ShowCard = styled.div`
   position: relative;
   aspect-ratio: 3 / 4;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
+  border: 1px solid ${({ theme }) => theme.borderStrong};
+
   background-image: linear-gradient(
       0deg,
       rgba(0, 0, 0, 0.9) 0%,
       rgba(0, 0, 0, 0) 55%
     ),
-    url(${(p) => p.$img});
+    url(${({ $img }) => $img});
   background-size: cover;
   background-position: center;
 
-  transition: transform 0.2s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 
   &:hover {
     transform: translateY(-2px);
+    border-color: ${({ theme }) => theme.borderHover};
+    box-shadow: ${({ theme }) => theme.cardShadow};
   }
 `;
 
 export const Badge = styled.div`
   position: absolute;
-  top: 14px;
-  right: 14px;
-  background: rgba(127, 19, 236, 0.9);
-  color: var(--text-dark);
+  top: 12px;
+  right: 12px;
+
+  background: ${({ theme }) => theme.text};
+  color: ${({ theme }) => theme.bg};
   font-size: 11px;
-  font-weight: 900;
-  padding: 6px 10px;
-  border-radius: 8px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
 
   display: inline-flex;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
 `;
 
@@ -157,46 +164,48 @@ export const CardBody = styled.div`
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 18px;
+  padding: 16px;
 `;
 
 export const Title = styled.p`
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--text-dark);
-  margin: 0 0 10px 0;
-  line-height: 1.1;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: #ffffff;
+  margin: 0 0 8px 0;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 `;
 
 export const Meta = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted-dark);
-
-
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
 `;
 
 export const Dot = styled.div`
-  width: 4px;
-  height: 4px;
-  background: var(--text-muted-dark);
+  width: 3px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.35);
   border-radius: 999px;
 `;
 
 export const SidebarTitle = styled.h2`
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--text-dark);
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: ${({ theme }) => theme.text};
   margin: 18px 0 12px;
+  letter-spacing: -0.02em;
 `;
 
 export const PeopleList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 `;
 
 export const PersonRow = styled.div`
@@ -206,15 +215,16 @@ export const PersonRow = styled.div`
   gap: 12px;
   cursor: pointer;
 
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--surface-2-dark);
-  background: rgba(48, 40, 57, 0.4);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid ${({ theme }) => theme.borderStrong};
+  background: ${({ theme }) => theme.surface};
 
-  transition: background 0.2s ease;
+  transition: background 0.18s ease, border-color 0.18s ease;
 
   &:hover {
-    background: rgba(48, 40, 57, 0.6);
+    background: ${({ theme }) => theme.surface2};
+    border-color: ${({ theme }) => theme.borderHover};
   }
 `;
 
@@ -226,12 +236,13 @@ export const PersonLeft = styled.div`
 `;
 
 export const Avatar = styled.div`
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   flex: 0 0 auto;
+  border: 1px solid ${({ theme }) => theme.borderStrong};
 
-  background-image: url(${(p) => p.$img});
+  background-image: url(${({ $img }) => $img});
   background-size: cover;
   background-position: center;
 `;
@@ -244,16 +255,22 @@ export const PersonInfo = styled.div`
 
 export const PersonName = styled.p`
   font-size: 13px;
-  font-weight: 900;
-  color: var(--text-dark);
+  font-weight: 600;
+  color: ${({ theme }) => theme.text};
   margin: 0;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
 
 export const PersonWatching = styled.p`
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--text-muted-dark);
-  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: ${({ theme }) => theme.textSub};
+  margin: 3px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
-

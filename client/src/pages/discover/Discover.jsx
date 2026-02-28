@@ -1,8 +1,9 @@
-import  {  useState } from "react";
+import  {  useState, useEffect } from "react";
 import { Flame } from "lucide-react";
 
 import Button from "../../components/ui/button/Button";
 import SearchInput from "../../components/ui/search-input/SearchInput";
+import { getTrendingShows } from "../../api/show/show.api";
 import { 
   Wrapper,
   ChipsRow,
@@ -27,7 +28,7 @@ import {
   PersonName,
   PersonWatching,
   SearchContainer,
-  
+   
  } from "./Discover.styles";
 
 const GENRES = [
@@ -125,8 +126,28 @@ const PEOPLE = [
 export default function Discover() {
   const [activeGenre, setActiveGenre] = useState("All Genres");
   const [people, setPeople] = useState(PEOPLE);
-  const shows = TRENDING_SHOWS;
-  
+  const [shows, setShows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchTrendingShows = async () => {
+      try {
+        setLoading(true);
+        const response = await getTrendingShows('week');
+        if (response.success) {
+          setShows(response.data);
+        }
+      } catch (err) {
+        setError('Failed to load trending shows');
+        console.error('Error fetching trending shows:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrendingShows();
+  }, []);
 
   const toggleFollow = (id) => {
     setPeople((prev) =>
@@ -162,21 +183,23 @@ export default function Discover() {
           </SectionHeader>
 
           <ShowsGrid>
-            {shows.map((show) => (
-              <ShowCard key={show.id} $img={show.image}>
-                {show.badge && (
+            {loading && <p>Loading trending shows...</p>}
+            {error && <p>{error}</p>}
+            {!loading && !error && shows.map((show) => (
+              <ShowCard key={show.id} $img={show.posterUrl}>
+                {show.popularity > 100 && (
                   <Badge>
                     <Flame size={14} />
-                    {show.badge}
+                    HOT
                   </Badge>
                 )}
 
                 <CardBody>
                   <Title>{show.title}</Title>
                   <Meta>
-                    <span>{show.metaLeft}</span>
+                    <span>{show.releaseYear || 'TBA'}</span>
                     <Dot />
-                    <span>{show.metaRight}</span>
+                    <span>★ {show.voteAverage?.toFixed(1)}</span>
                   </Meta>
                 </CardBody>
               </ShowCard>

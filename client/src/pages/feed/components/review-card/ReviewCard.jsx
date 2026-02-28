@@ -1,4 +1,5 @@
 import { useTheme } from "styled-components";
+import { useNavigate } from "react-router-dom";
 import Button from "../../../../components/ui/button/Button"
 import { Heart, MessageSquare, Star,  } from "lucide-react";
 import {
@@ -16,6 +17,7 @@ import {
 } from "./ReviewCard.styles";
 
 const ReviewCard = ({
+  reviewId,
   poster,
   title,
   author,
@@ -27,8 +29,14 @@ const ReviewCard = ({
   liked = false,
 }) => {
   const theme = useTheme();
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    navigate(`/review/${reviewId}`);
+  };
+
   return (
-    <Card>
+    <Card onClick={handleClick}>
       <Media>
         <img src={poster} alt={title} />
         <GlassOverlay>
