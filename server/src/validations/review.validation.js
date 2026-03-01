@@ -8,10 +8,10 @@ const showTypeSchema = z.enum(['SHOW', 'MOVIE', 'ANIME'], {
 });
 
 /**
- * Review rating enum validation
+ * Review rating validation (1-5 stars)
  */
-const reviewRatingSchema = z.enum(['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'], {
-  errorMap: () => ({ message: 'Invalid rating. Must be one of: ONE, TWO, THREE, FOUR, FIVE' }),
+const reviewRatingSchema = z.number().int().min(1).max(5, {
+  message: 'Rating must be an integer between 1 and 5',
 });
 
 /**

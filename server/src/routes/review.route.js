@@ -7,8 +7,11 @@ const {
   getReview,
   updateReview,
   deleteReview,
+  likeReview,
+  unlikeReview,
 } = require('../controllers/review.controller');
 const { validateBody, validateQuery, validateParams } = require('../middlewares/validation.middleware');
+const {requireOwnership} = require("../middlewares/review.middleware");
 const {
   createReviewSchema,
   updateReviewSchema,
@@ -35,6 +38,7 @@ router.post(
  */
 router.get(
   '/',
+  requireAuth(),
   validateQuery(getReviewsQuerySchema),
   getReviews
 );
@@ -60,6 +64,7 @@ router.put(
   requireAuth(),
   validateParams(reviewIdSchema),
   validateBody(updateReviewSchema),
+  requireOwnership,
   updateReview
 );
 
@@ -72,7 +77,32 @@ router.delete(
   '/:id',
   requireAuth(),
   validateParams(reviewIdSchema),
+  requireOwnership,
   deleteReview
+);
+
+/**
+ * @route   POST /api/reviews/:id/like
+ * @desc    Like a review
+ * @access  Private
+ */
+router.post(
+  '/:id/like',
+  requireAuth(),
+  validateParams(reviewIdSchema),
+  likeReview
+);
+
+/**
+ * @route   DELETE /api/reviews/:id/like
+ * @desc    Unlike a review
+ * @access  Private
+ */
+router.delete(
+  '/:id/like',
+  requireAuth(),
+  validateParams(reviewIdSchema),
+  unlikeReview
 );
 
 module.exports = router;

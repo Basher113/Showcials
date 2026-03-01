@@ -1,3 +1,4 @@
+const { getAuth } = require('@clerk/express');
 const prisma = require('../lib/prisma.lib');
 const { logInfo, logError, logWarn } = require('../lib/logger.lib');
 const { findOrCreateShow } = require('../services/show.service');
@@ -11,7 +12,6 @@ const { findOrCreateShow } = require('../services/show.service');
 const createReview = async (req, res) => {
   try {
     const userId = req.user?.id;
-    console.log(userId, "USERID!!!!!");
     const {
       tmdbId,
       title,
@@ -24,15 +24,6 @@ const createReview = async (req, res) => {
       rating,
       reviewText,
     } = req.body;
-
-    // Check if user is authenticated
-    if (!userId) {
-      logWarn('Unauthenticated review attempt');
-      return res.status(401).json({
-        success: false,
-        error: 'Authentication required',
-      });
-    }
 
     // Find or create show using service
     const show = await findOrCreateShow({
@@ -106,10 +97,11 @@ const createReview = async (req, res) => {
  */
 const getReviews = async (req, res) => {
   try {
+
     const {
       page = 1,
       limit = 10,
-      userId,
+      userId: filterUserId,
       showId,
       type,
       sortBy = 'createdAt',
@@ -124,8 +116,8 @@ const getReviews = async (req, res) => {
       deletedAt: null,
     };
 
-    if (userId) {
-      where.userId = userId;
+    if (filterUserId) {
+      where.userId = filterUserId;
     }
 
     if (showId) {
@@ -170,11 +162,15 @@ const getReviews = async (req, res) => {
       },
     });
 
-    logInfo('Fetched reviews', { page, limit, total, filters: { userId, showId, type } });
+    const result = reviews.map(review => {
+      return {...review, isLiked: review.likes.length > 0}
+    })
+
+    logInfo('Fetched reviews', { page, limit, total, filters: { userId: filterUserId, showId, type } });
 
     res.status(200).json({
       success: true,
-      data: reviews,
+      data: result,
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),
@@ -200,6 +196,23 @@ const getReview = async (req, res) => {
   try {
     const { id } = req.params;
 
+    // Get current user ID if authenticated
+    let userId = null;
+    try {
+      const { userId: clerkUserId } = getAuth(req);
+      if (clerkUserId) {
+        const user = await prisma.user.findUnique({
+          where: { clerkId: clerkUserId },
+          select: { id: true }
+        });
+        if (user) {
+          userId = user.id;
+        }
+      }
+    } catch (e) {
+      // User not authenticated, continue without userId
+    }
+
     const review = await prisma.review.findFirst({
       where: {
         id,
@@ -213,6 +226,12 @@ const getReview = async (req, res) => {
             avatar: true,
             bio: true,
           },
+        },
+        likes: {
+          where: {
+            userId
+          },
+          select: {id: true}
         },
         show: true,
         _count: {
@@ -231,11 +250,13 @@ const getReview = async (req, res) => {
       });
     }
 
+    const result = {...review, isLiked: review.likes.length > 0}
+
     logInfo('Fetched review', { reviewId: id });
 
     res.status(200).json({
       success: true,
-      data: review,
+      data: result,
     });
   } catch (error) {
     logError('Error in getReview', error);
@@ -256,39 +277,6 @@ const updateReview = async (req, res) => {
     const { id } = req.params;
     const userId = req.user?.id;
     const { rating, reviewText } = req.body;
-
-    // Check if user is authenticated
-    if (!userId) {
-      logWarn('Unauthenticated review update attempt');
-      return res.status(401).json({
-        success: false,
-        error: 'Authentication required',
-      });
-    }
-
-    // Check if review exists and belongs to user
-    const existingReview = await prisma.review.findFirst({
-      where: {
-        id,
-        deletedAt: null,
-      },
-    });
-
-    if (!existingReview) {
-      logWarn('Review not found for update', { reviewId: id, userId });
-      return res.status(404).json({
-        success: false,
-        error: 'Review not found',
-      });
-    }
-
-    if (existingReview.userId !== userId) {
-      logWarn('Unauthorized review update attempt', { reviewId: id, userId, ownerId: existingReview.userId });
-      return res.status(403).json({
-        success: false,
-        error: 'You are not authorized to update this review',
-      });
-    }
 
     // Build update data
     const updateData = {};
@@ -340,46 +328,9 @@ const deleteReview = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user?.id;
-
-    // Check if user is authenticated
-    if (!userId) {
-      logWarn('Unauthenticated review deletion attempt');
-      return res.status(401).json({
-        success: false,
-        error: 'Authentication required',
-      });
-    }
-
-    // Check if review exists and belongs to user
-    const existingReview = await prisma.review.findFirst({
-      where: {
-        id,
-        deletedAt: null,
-      },
-    });
-
-    if (!existingReview) {
-      logWarn('Review not found for deletion', { reviewId: id, userId });
-      return res.status(404).json({
-        success: false,
-        error: 'Review not found',
-      });
-    }
-
-    if (existingReview.userId !== userId) {
-      logWarn('Unauthorized review deletion attempt', { reviewId: id, userId, ownerId: existingReview.userId });
-      return res.status(403).json({
-        success: false,
-        error: 'You are not authorized to delete this review',
-      });
-    }
-
-    // Soft delete the review
-    await prisma.review.update({
+    
+    await prisma.review.delete({
       where: { id },
-      data: {
-        deletedAt: new Date(),
-      },
     });
 
     logInfo('Deleted review', { reviewId: id, userId });
@@ -397,10 +348,77 @@ const deleteReview = async (req, res) => {
   }
 };
 
+/**
+ * Like a review
+ * @route POST /api/reviews/:id/like
+ * @access Private
+ */
+const likeReview = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.id;
+    await prisma.reviewLike.create({
+      data: {
+        reviewId: id,
+        userId,
+      }
+    })
+    
+    logInfo('Liked review', { reviewId: id, userId });
+
+    res.status(200).json({
+      success: true,
+      message: 'Review liked successfully',
+    });
+  } catch (error) {
+    logError('Error in likeReview', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error',
+    });
+  }
+};
+
+/**
+ * Unlike a review
+ * @route DELETE /api/reviews/:id/like
+ * @access Private
+ */
+const unlikeReview = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.id;
+
+    await prisma.reviewLike.delete({
+      where: {
+        reviewId_userId: {
+          userId,
+          reviewId: id,
+        }
+      }
+    });
+
+    logInfo('Unliked review', { reviewId: id, userId });
+
+    res.status(200).json({
+      success: true,
+      message: 'Review unliked successfully',
+    });
+  } catch (error) {
+    logError('Error in unlikeReview', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error',
+    });
+  }
+};
+
 module.exports = {
   createReview,
   getReviews,
   getReview,
   updateReview,
   deleteReview,
+  likeReview,
+  unlikeReview,
 };
