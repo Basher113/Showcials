@@ -15,6 +15,8 @@ require('dotenv').config({ path: envFile });
 
 // Import routes
 const reviewRoutes = require('./routes/review.route');
+const showRoutes = require('./routes/show.route');
+const userRoutes = require('./routes/user.route');
 
 const app = express();
 
@@ -33,9 +35,8 @@ app.get('/healthcheck', async (req, res) => {
     res.status(200).send({'message':'OK'});
 });
 
-app.get('/api', async (req, res) => {
-    res.status(200).send({'message':'TEST'});
-});
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/shows', showRoutes);
+app.use('/api/users', userRoutes);
 
 module.exports = app;
