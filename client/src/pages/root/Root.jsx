@@ -10,17 +10,25 @@ import TopNav from '../../components/layout/top-nav/TopNav'
 import { GlobalStyles } from '../../styles/GlobalStyles'
 import { darkTheme, lightTheme } from '../../styles/theme'
 import { OutletWrapper, Wrapper } from './Root.styles'
+import { useQuery } from '@tanstack/react-query'
+import { fetchCurrentUser } from '../../api/user/user.api'
 
 const Root = () => {
   const [isDark, setIsDark] = useState(true);
   const theme = isDark ? darkTheme : lightTheme;
 
-  const { getToken } = useAuth();
+  const { getToken, isLoaded } = useAuth();
 
   useEffect(() => {
     // Provide Axios interceptor with Clerk token getter
     setTokenGetter(getToken);
   }, [getToken]);
+
+  useQuery({
+    queryKey: ["users", "me"],
+    queryFn: () => fetchCurrentUser(),
+    enabled: isLoaded && !!getToken, // Only run when authenticated
+  })
 
   return (
     <>

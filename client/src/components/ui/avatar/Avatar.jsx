@@ -1,10 +1,10 @@
-import React from "react";
 import { AvatarWrap, AvatarImg } from "./Avatar.styles";
 
-const Avatar = ({ src, alt = "User avatar" }) => {
+const Avatar = ({ src, alt = "User avatar", size = "md" }) => {
+  
   return (
-    <AvatarWrap>
-      <AvatarImg src={src} alt={alt} />
+    <AvatarWrap $size={size}>
+      <AvatarImg src={src} alt={alt}/>
     </AvatarWrap>
   );
 };

@@ -44,3 +44,44 @@ export const createReview = async (reviewData) => {
   const { data } = await api.post("reviews/", reviewData);
   return data;
 };
+
+
+/**
+ * Get review comments with cursor pagination
+ * @param {string} reviewId - The review ID of comments
+ * @param {Object} options - Pagination options
+ * @param {string} options.cursor - The cursor for pagination
+ * @param {number} options.limit - Number of comments to fetch
+ * @returns {Promise<Object>} - Comments response with pagination
+ */
+export const getReviewComments = async (reviewId, { cursor, limit = 20 } = {}) => {
+  const params = new URLSearchParams();
+  if (cursor) params.append('cursor', cursor);
+  if (limit) params.append('limit', limit.toString());
+  
+  const { data } = await api.get(`reviews/${reviewId}/comments?${params.toString()}`);
+  return data;
+};
+
+/**
+ * Create a comment on a review
+ * @param {string} reviewId - The review ID to comment on
+ * @param {string} content - The comment content
+ * @returns {Promise<Object>} Created comment response
+ */
+export const createComment = async (reviewId, content) => {
+  const { data } = await api.post(`reviews/${reviewId}/comments`, { content });
+  return data;
+};
+
+/**
+ * Delete a comment on a review
+ * @param {string} reviewId - The review ID
+ * @param {string} commentId - The comment ID to delete
+ * @returns {Promise<Object>} Delete response
+ */
+export const deleteComment = async (reviewId, commentId) => {
+  const { data } = await api.delete(`reviews/${reviewId}/comments/${commentId}`);
+  return data;
+};
+

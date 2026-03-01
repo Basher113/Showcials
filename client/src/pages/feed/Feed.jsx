@@ -6,6 +6,7 @@ import FeedTabs from "./components/feed-tabs/FeedTabs";
 import { useQuery } from "@tanstack/react-query";
 import { getReviews } from "../../api/review/review.api";
 import { formatTimeAgo } from "../../utils/formatDate.util";
+import { Outlet } from "react-router-dom";
 
 const Feed = () => {
 
@@ -74,7 +75,10 @@ const Feed = () => {
           {/* RightSidebar */}
           <RightSidebar />
         </Main>
+        <Outlet />
       </Page>
+
+      
   );
 };
 

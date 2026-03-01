@@ -13,8 +13,14 @@ export const routes = [
     element: <Root />,
     children: [
       {
-        index: true,
-        element: <Feed />
+        path: "",
+        element: <Feed />,
+        children: [
+          {
+            path: "review/:id",
+            element: <ReviewPage />
+          },
+        ]
       },
       {
         path: "discover",
@@ -28,10 +34,7 @@ export const routes = [
         path: "profile/:username",
         element: <Profile />
       },
-      {
-        path: "review/:id",
-        element: <ReviewPage />
-      }
+      
     ],
     
   },

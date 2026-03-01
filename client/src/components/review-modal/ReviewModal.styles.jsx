@@ -4,7 +4,6 @@ export const Overlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 500;
-  background: rgba(0, 0, 0, 0);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -33,7 +32,6 @@ export const Modal = styled.div`
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
   overflow: hidden;
   opacity: 0;
   transform: translateY(24px) scale(0.97);

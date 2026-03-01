@@ -30,7 +30,7 @@ export const useUserByUsername = (username) => {
  * Fetch current authenticated user
  * @returns {Promise<Object>} Current user data response
  */
-const fetchCurrentUser = async () => {
+export const fetchCurrentUser = async () => {
   const { data } = await api.get("users/me");
   return data;
 };
