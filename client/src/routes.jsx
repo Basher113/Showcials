@@ -7,6 +7,7 @@ import Auth from "./pages/auth/Auth";
 import Signup from "./pages/auth/sign-up/Signup";
 import Signin from "./pages/auth/sign-in/Signin";
 import ReviewPage from "./pages/review/ReviewPage";
+import LandingPage from "./pages/landing-page/LandingPage";
 export const routes = [
   {
     path: "/",
@@ -34,7 +35,6 @@ export const routes = [
         path: "profile/:username",
         element: <Profile />
       },
-      
     ],
     
   },
@@ -51,5 +51,9 @@ export const routes = [
         element: <Signin />
       }
     ]
+  },
+  {
+    path: "home",
+    element: <LandingPage />
   }
 ]
