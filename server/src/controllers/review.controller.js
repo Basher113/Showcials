@@ -97,7 +97,7 @@ const createReview = async (req, res) => {
  */
 const getReviews = async (req, res) => {
   try {
-
+    const userId = req.user?.id;
     const {
       page = 1,
       limit = 10,
@@ -133,6 +133,14 @@ const getReviews = async (req, res) => {
           avatar: true,
         },
       },
+
+      likes: {
+        where: {
+          userId
+        },
+        select: {id: true}
+      },
+      
       show: true,
       _count: {
         select: {
@@ -189,33 +197,16 @@ const getReviews = async (req, res) => {
 
 /**
  * Get a single review by ID
- * @route GET /api/reviews/:id
+ * @route GET /api/reviews/:reviewId
  * @access Public
  */
 const getReview = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    // Get current user ID if authenticated
-    let userId = null;
-    try {
-      const { userId: clerkUserId } = getAuth(req);
-      if (clerkUserId) {
-        const user = await prisma.user.findUnique({
-          where: { clerkId: clerkUserId },
-          select: { id: true }
-        });
-        if (user) {
-          userId = user.id;
-        }
-      }
-    } catch (e) {
-      // User not authenticated, continue without userId
-    }
-
+    const { reviewId } = req.params;
+    const userId = req.user?.id; 
     const review = await prisma.review.findFirst({
       where: {
-        id,
+        id: reviewId,
         deletedAt: null,
       },
       include: {
@@ -237,13 +228,14 @@ const getReview = async (req, res) => {
         _count: {
           select: {
             likes: true,
+            comments: true,
           },
         },
       },
     });
 
     if (!review) {
-      logWarn('Review not found', { reviewId: id });
+      logWarn('Review not found', { reviewId });
       return res.status(404).json({
         success: false,
         error: 'Review not found',
@@ -252,7 +244,7 @@ const getReview = async (req, res) => {
 
     const result = {...review, isLiked: review.likes.length > 0}
 
-    logInfo('Fetched review', { reviewId: id });
+    logInfo('Fetched review', { reviewId });
 
     res.status(200).json({
       success: true,
@@ -269,12 +261,12 @@ const getReview = async (req, res) => {
 
 /**
  * Update a review
- * @route PUT /api/reviews/:id
+ * @route PUT /api/reviews/:reviewId
  * @access Private
  */
 const updateReview = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { reviewId } = req.params;
     const userId = req.user?.id;
     const { rating, reviewText } = req.body;
 
@@ -285,7 +277,7 @@ const updateReview = async (req, res) => {
 
     // Update the review
     const updatedReview = await prisma.review.update({
-      where: { id },
+      where: { id: reviewId },
       data: updateData,
       include: {
         user: {
@@ -304,7 +296,7 @@ const updateReview = async (req, res) => {
       },
     });
 
-    logInfo('Updated review', { reviewId: id, userId, updates: updateData });
+    logInfo('Updated review', { reviewId, userId, updates: updateData });
 
     res.status(200).json({
       success: true,
@@ -320,20 +312,20 @@ const updateReview = async (req, res) => {
 };
 
 /**
- * Delete a review (soft delete)
- * @route DELETE /api/reviews/:id
+ * Delete a review 
+ * @route DELETE /api/reviews/:reviewId
  * @access Private
  */
 const deleteReview = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { reviewId } = req.params;
     const userId = req.user?.id;
     
     await prisma.review.delete({
-      where: { id },
+      where: { id: reviewId },
     });
 
-    logInfo('Deleted review', { reviewId: id, userId });
+    logInfo('Deleted review', { reviewId, userId });
 
     res.status(200).json({
       success: true,
@@ -350,21 +342,21 @@ const deleteReview = async (req, res) => {
 
 /**
  * Like a review
- * @route POST /api/reviews/:id/like
+ * @route POST /api/reviews/:reviewId/like
  * @access Private
  */
 const likeReview = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { reviewId } = req.params;
     const userId = req.user?.id;
     await prisma.reviewLike.create({
       data: {
-        reviewId: id,
+        reviewId,
         userId,
       }
     })
     
-    logInfo('Liked review', { reviewId: id, userId });
+    logInfo('Liked review', { reviewId, userId });
 
     res.status(200).json({
       success: true,
@@ -381,24 +373,24 @@ const likeReview = async (req, res) => {
 
 /**
  * Unlike a review
- * @route DELETE /api/reviews/:id/like
+ * @route DELETE /api/reviews/:reviewId/like
  * @access Private
  */
 const unlikeReview = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { reviewId } = req.params;
     const userId = req.user?.id;
 
     await prisma.reviewLike.delete({
       where: {
         reviewId_userId: {
           userId,
-          reviewId: id,
+          reviewId,
         }
       }
     });
 
-    logInfo('Unliked review', { reviewId: id, userId });
+    logInfo('Unliked review', { reviewId, userId });
 
     res.status(200).json({
       success: true,

@@ -57,6 +57,7 @@ model User {
 
   // Relations
   reviews                 Review[]
+  reviewComments          ReviewComment[]
   reviewLikes             ReviewLike[]
   watchlist               WatchlistItem[]
   favorites               FavoriteShow[]
@@ -109,12 +110,27 @@ model Review {
   user  User @relation(fields: [userId], references: [id], onDelete: Cascade)
   show  Show @relation(fields: [showId], references: [id], onDelete: Cascade)
   likes ReviewLike[]
+  comments ReviewComment[]
 
   @@unique([userId, showId])
   @@index([showId])
   @@index([userId, createdAt(sort: Desc)])
   @@index([showId, createdAt(sort: Desc)])
   @@map("reviews")
+}
+
+model ReviewComment {
+  id         String   @id @default(uuid())
+  reviewId   String
+  userId     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  content    String
+
+   // Relations
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([reviewId])
 }
 
 model ReviewLike {

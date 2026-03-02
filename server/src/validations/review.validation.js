@@ -68,10 +68,10 @@ const updateReviewSchema = z.object({
 const getReviewsQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),
-  userId: z.string().uuid({
+  userId: z.uuid({
     message: 'userId must be a valid UUID',
   }).optional(),
-  showId: z.string().uuid({
+  showId: z.uuid({
     message: 'showId must be a valid UUID',
   }).optional(),
   type: z.enum(['SHOW', 'MOVIE', 'ANIME'], {
@@ -85,9 +85,20 @@ const getReviewsQuerySchema = z.object({
  * Review ID param validation schema
  */
 const reviewIdSchema = z.object({
-  id: z.string().uuid({
+  reviewId: z.uuid({
     message: 'Review ID must be a valid UUID',
   }),
+});
+
+/**
+ * Comment content validation schema
+ */
+const createCommentSchema = z.object({
+  content: z
+    .string()
+    .min(1, { message: 'Content is required' })
+    .max(1000, { message: 'Content must be less than 1000 characters' })
+    .trim(),
 });
 
 module.exports = {
@@ -97,4 +108,5 @@ module.exports = {
   updateReviewSchema,
   getReviewsQuerySchema,
   reviewIdSchema,
+  createCommentSchema,
 };

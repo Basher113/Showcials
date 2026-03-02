@@ -10,6 +10,11 @@ const {
   likeReview,
   unlikeReview,
 } = require('../controllers/review.controller');
+const {
+  createCommentReview,
+  deleteCommentReview,
+  getCommentsReview,
+} = require('../controllers/reviewComment.controller');
 const { validateBody, validateQuery, validateParams } = require('../middlewares/validation.middleware');
 const {requireOwnership} = require("../middlewares/review.middleware");
 const {
@@ -17,6 +22,7 @@ const {
   updateReviewSchema,
   getReviewsQuerySchema,
   reviewIdSchema,
+  createCommentSchema,
 } = require('../validations/review.validation');
 
 /**
@@ -38,29 +44,27 @@ router.post(
  */
 router.get(
   '/',
-  requireAuth(),
-  validateQuery(getReviewsQuerySchema),
   getReviews
 );
 
 /**
- * @route   GET /api/reviews/:id
+ * @route   GET /api/reviews/:reviewId
  * @desc    Get a single review by ID
  * @access  Public
  */
 router.get(
-  '/:id',
+  '/:reviewId',
   validateParams(reviewIdSchema),
   getReview
 );
 
 /**
- * @route   PUT /api/reviews/:id
+ * @route   PUT /api/reviews/:reviewId
  * @desc    Update a review
  * @access  Private
  */
 router.put(
-  '/:id',
+  '/:reviewId',
   requireAuth(),
   validateParams(reviewIdSchema),
   validateBody(updateReviewSchema),
@@ -69,12 +73,12 @@ router.put(
 );
 
 /**
- * @route   DELETE /api/reviews/:id
+ * @route   DELETE /api/reviews/:reviewId
  * @desc    Delete a review (soft delete)
  * @access  Private
  */
 router.delete(
-  '/:id',
+  '/:reviewId',
   requireAuth(),
   validateParams(reviewIdSchema),
   requireOwnership,
@@ -82,27 +86,65 @@ router.delete(
 );
 
 /**
- * @route   POST /api/reviews/:id/like
+ * @route   POST /api/reviews/:reviewId/like
  * @desc    Like a review
  * @access  Private
  */
 router.post(
-  '/:id/like',
+  '/:reviewId/like',
   requireAuth(),
   validateParams(reviewIdSchema),
   likeReview
 );
 
 /**
- * @route   DELETE /api/reviews/:id/like
+ * @route   DELETE /api/reviews/:reviewId/like
  * @desc    Unlike a review
  * @access  Private
  */
 router.delete(
-  '/:id/like',
+  '/:reviewId/like',
   requireAuth(),
   validateParams(reviewIdSchema),
   unlikeReview
+);
+
+// ============================================
+// Comment Routes
+// ============================================
+
+/**
+ * @route   GET /api/reviews/:reviewId/comments
+ * @desc    Get comments for a review with pagination
+ * @access  Public
+ */
+router.get(
+  '/:reviewId/comments',
+  getCommentsReview
+);
+
+/**
+ * @route   POST /api/reviews/:reviewId/comments
+ * @desc    Create a comment on a review
+ * @access  Private
+ */
+router.post(
+  '/:reviewId/comments',
+  requireAuth(),
+  validateParams(reviewIdSchema),
+  validateBody(createCommentSchema),
+  createCommentReview
+);
+
+/**
+ * @route   DELETE /api/reviews/:reviewId/comments/:commentId
+ * @desc    Delete a comment from a review
+ * @access  Private
+ */
+router.delete(
+  '/:reviewId/comments/:commentId',
+  requireAuth(),
+  deleteCommentReview
 );
 
 module.exports = router;
