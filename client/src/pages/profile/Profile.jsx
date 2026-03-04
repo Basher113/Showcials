@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { Edit2, Share2, Eye, Heart, MessageSquare, Star, Loader2 } from "lucide-react";
-import Button from "../../components/ui/button/Button";
-import { useUserByUsername } from "../../api/user/user.api";
+import { Eye, Heart, MessageSquare, Star, Loader2, Pencil } from "lucide-react";
+import { useUserByUsername} from "../../api/user/user.api";
+import ProfileActions from "./components/profile-actions/ProfileActions";
 import {
   Wrapper,
   ProfileHeader,
@@ -13,7 +13,6 @@ import {
   ProfileTop,
   ProfileName,
   ProfileHandle,
-  ProfileActions,
   ProfileBio,
   ProfileStats,
   Stat,
@@ -194,7 +193,7 @@ const Profile = () => {
             )}
           </AvatarLarge>
           <AvatarEditBtn>
-            <Edit2 size={14} />
+            <Pencil size={14} />
           </AvatarEditBtn>
         </AvatarWrap>
 
@@ -204,12 +203,8 @@ const Profile = () => {
               <ProfileName>{user?.username || "Unknown User"}</ProfileName>
               <ProfileHandle>@{user?.username}</ProfileHandle>
             </div>
-            <ProfileActions>
-              <Button size="sm">Edit Profile</Button>
-              <Button variant="light" size="sm">
-                <Share2 size={16} />
-              </Button>
-            </ProfileActions>
+            <ProfileActions 
+              user={user}/>
           </ProfileTop>
           <ProfileBio>{user?.bio || "No bio yet."}</ProfileBio>
           <ProfileStats>

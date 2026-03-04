@@ -99,11 +99,6 @@ export const ProfileHandle = styled.p`
   margin: 0;
 `;
 
-export const ProfileActions = styled.div`
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-`;
 
 export const ProfileBio = styled.p`
   font-size: 14px;
