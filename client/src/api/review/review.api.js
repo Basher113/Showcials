@@ -1,9 +1,33 @@
 import { api } from "../../lib/axios";
 
-export const getReviews = async () => {
-  const {data} = await api.get("reviews/");
+/**
+ * Build query parameters from options object
+ * @param {Object} options - Query options
+ * @returns {string} - Query string
+ */
+const buildQueryParams = (options = {}) => {
+  const params = new URLSearchParams();
+  
+  if (options.page) params.append('page', options.page.toString());
+  if (options.limit) params.append('limit', options.limit.toString());
+  if (options.sortBy) params.append('sortBy', options.sortBy);
+  if (options.sortOrder) params.append('sortOrder', options.sortOrder);
+  if (options.type) params.append('type', options.type);
+  
+  return params.toString();
+};
+
+export const getGlobalFeed = async (options = {}) => {
+  const queryString = buildQueryParams(options);
+  const {data} = await api.get(`reviews/feed/global${queryString ? `?${queryString}` : ''}`);
   return data;
-}
+};
+
+export const getFriendsFeed = async (options = {}) => {
+  const queryString = buildQueryParams(options);
+  const {data} = await api.get(`reviews/feed/friends${queryString ? `?${queryString}` : ''}`);
+  return data;
+};
 
 /**
  * Get a single review by ID

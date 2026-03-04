@@ -2,7 +2,7 @@ import React from "react";
 import { TabsWrap, TabsRow, Tab } from "./FeedTabs.styles";
 
 const FeedTabs = ({ activeTab, onTabChange }) => {
-  const tabs = ["Following", "Global Feed", "Watchlist Updates"];
+  const tabs = ["Following", "Global Feed",];
 
   return (
     <TabsWrap>

@@ -4,16 +4,33 @@ import RightSidebar from "./components/right-sidebar/RightSidebar";
 import {  Page, Main, FeedCol } from "./Feed.styles";
 import FeedTabs from "./components/feed-tabs/FeedTabs";
 import { useQuery } from "@tanstack/react-query";
-import { getReviews } from "../../api/review/review.api";
+import { getGlobalFeed, getFriendsFeed } from "../../api/review/review.api";
 import { formatTimeAgo } from "../../utils/formatDate.util";
 import { Outlet } from "react-router-dom";
+import { useState } from "react";
 
 const Feed = () => {
+  const [activeTab, setActiveTab] = useState("Global Feed");
 
-  const {data: reviews, isLoading, error} = useQuery({
-    queryKey: ["reviews"],
-    queryFn: () => getReviews(),
-  })
+  // Fetch based on active tab
+  const { data: globalData, isLoading: globalLoading } = useQuery({
+    queryKey: ["reviews", "global"],
+    queryFn: () => getGlobalFeed(),
+    enabled: activeTab === "Global Feed",
+  });
+
+  const { data: friendsData, isLoading: friendsLoading } = useQuery({
+    queryKey: ["reviews", "friends"],
+    queryFn: () => getFriendsFeed(),
+    enabled: activeTab === "Following",
+  });
+
+  const isLoading = activeTab === "Global Feed" ? globalLoading : friendsLoading;
+  const reviews = activeTab === "Global Feed" ? globalData : friendsData;
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+  };
 
   if (isLoading) {
     return (
@@ -21,23 +38,8 @@ const Feed = () => {
         <Main>
           <LeftSidebar />
           <FeedCol>
-            <FeedTabs activeTab={"Global Feed"}/>
+            <FeedTabs activeTab={activeTab} onTabChange={handleTabChange}/>
             <p>Loading reviews...</p>
-          </FeedCol>
-          <RightSidebar />
-        </Main>
-      </Page>
-    );
-  }
-
-  if (error) {
-    return (
-      <Page>
-        <Main>
-          <LeftSidebar />
-          <FeedCol>
-            <FeedTabs activeTab={"Global Feed"}/>
-            <p>Error loading reviews</p>
           </FeedCol>
           <RightSidebar />
         </Main>
@@ -52,9 +54,9 @@ const Feed = () => {
           <LeftSidebar />
           {/* Feed */}
           <FeedCol>
-            <FeedTabs activeTab={"Global Feed"}/>
-            {
-              reviews?.data?.map((review) => (
+            <FeedTabs activeTab={activeTab} onTabChange={handleTabChange}/>
+            {reviews?.data?.length > 0 ? (
+              reviews.data.map((review) => (
                 <ReviewCard
                   key={review.id}
                   reviewId={review.id}
@@ -69,7 +71,13 @@ const Feed = () => {
                   liked={review.isLiked || false}
                 />
               ))
-            }
+            ) : (
+              <p>
+                {activeTab === "Following" 
+                  ? "No reviews from friends yet. Add some friends to see their reviews!"
+                  : "No reviews yet. Be the first to review a show!"}
+              </p>
+            )}
           </FeedCol>
 
           {/* RightSidebar */}
@@ -77,8 +85,6 @@ const Feed = () => {
         </Main>
         <Outlet />
       </Page>
-
-      
   );
 };
 
