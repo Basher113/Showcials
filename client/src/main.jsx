@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ClerkProvider } from '@clerk/clerk-react'
+import { Toaster } from 'sileo'
 
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import {
@@ -34,7 +35,10 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
     <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
-      <RouterProvider router={router}/>
+      
+        <RouterProvider router={router}/>
+        <Toaster />
+      
     </ClerkProvider>
     <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
