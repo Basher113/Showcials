@@ -91,6 +91,237 @@ const createReview = async (req, res) => {
 };
 
 /**
+ * Get global feed (all reviews)
+ * @route GET /api/reviews/feed/global
+ * @access Public
+ */
+const getGlobalFeed = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+    const {
+      page = 1,
+      limit = 10,
+      type,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+    } = req.query;
+
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const take = parseInt(limit);
+
+    const where = {
+      deletedAt: null,
+    };
+
+    // Build include
+    const include = {
+      user: {
+        select: {
+          id: true,
+          username: true,
+          avatar: true,
+        },
+      },
+      likes: {
+        where: { userId },
+        select: { id: true },
+      },
+      show: true,
+      _count: {
+        select: {
+          likes: true,
+        },
+      },
+    };
+
+    // Add show type filter if provided
+    if (type) {
+      where.show = { type };
+    }
+
+    const sortDirection = sortOrder.toLowerCase() === 'asc' ? 'asc' : 'desc';
+
+    // Validate sortBy to prevent Prisma errors
+    const ALLOWED_SORT_FIELDS = ['createdAt', 'updatedAt', 'rating'];
+    const sortField = ALLOWED_SORT_FIELDS.includes(sortBy) ? sortBy : 'createdAt';
+
+    const total = await prisma.review.count({ where });
+
+    const reviews = await prisma.review.findMany({
+      where,
+      include,
+      skip,
+      take,
+      orderBy: {
+        [sortField]: sortDirection,
+      },
+    });
+
+    const result = reviews.map((review) => ({
+      ...review,
+      isLiked: review.likes.length > 0,
+    }));
+
+    logInfo('Fetched global feed', { page, limit, total });
+
+    res.status(200).json({
+      success: true,
+      data: result,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        totalPages: Math.ceil(total / parseInt(limit)),
+      },
+    });
+  } catch (error) {
+    logError('Error in getGlobalFeed', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error',
+    });
+  }
+};
+
+/**
+ * Get friends feed (only reviews from friends)
+ * @route GET /api/reviews/feed/friends
+ * @access Private
+ */
+const getFriendsFeed = async (req, res) => {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        error: 'Authentication required',
+      });
+    }
+
+    const {
+      page = 1,
+      limit = 10,
+      type,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+    } = req.query;
+
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const take = parseInt(limit);
+
+    // Get friend IDs
+    const friendships = await prisma.friendship.findMany({
+      where: {
+        status: 'ACCEPTED',
+        deletedAt: null,
+        OR: [
+          { requesterId: userId },
+          { recipientId: userId },
+        ],
+      },
+      select: {
+        requesterId: true,
+        recipientId: true,
+      },
+    });
+
+    const friendIds = friendships.map(
+      (f) => (f.requesterId === userId ? f.recipientId : f.requesterId)
+    );
+
+    // If no friends, return empty array
+    if (friendIds.length === 0) {
+      return res.status(200).json({
+        success: true,
+        data: [],
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: 0,
+          totalPages: 0,
+        },
+      });
+    }
+
+    const where = {
+      deletedAt: null,
+      userId: {
+        in: friendIds,
+      },
+    };
+
+    // Build include
+    const include = {
+      user: {
+        select: {
+          id: true,
+          username: true,
+          avatar: true,
+        },
+      },
+      likes: {
+        where: { userId },
+        select: { id: true },
+      },
+      show: true,
+      _count: {
+        select: {
+          likes: true,
+        },
+      },
+    };
+
+    // Add show type filter if provided
+    if (type) {
+      where.show = { type };
+    }
+
+    const sortDirection = sortOrder.toLowerCase() === 'asc' ? 'asc' : 'desc';
+
+    // Validate sortBy to prevent Prisma errors
+    const ALLOWED_SORT_FIELDS = ['createdAt', 'updatedAt', 'rating'];
+    const sortField = ALLOWED_SORT_FIELDS.includes(sortBy) ? sortBy : 'createdAt';
+
+    const total = await prisma.review.count({ where });
+
+    const reviews = await prisma.review.findMany({
+      where,
+      include,
+      skip,
+      take,
+      orderBy: {
+        [sortField]: sortDirection,
+      },
+    });
+
+    const result = reviews.map((review) => ({
+      ...review,
+      isLiked: review.likes.length > 0,
+    }));
+
+    logInfo('Fetched friends feed', { page, limit, total, friendCount: friendIds.length });
+
+    res.status(200).json({
+      success: true,
+      data: result,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        totalPages: Math.ceil(total / parseInt(limit)),
+      },
+    });
+  } catch (error) {
+    logError('Error in getFriendsFeed', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error',
+    });
+  }
+};
+
+/**
  * Get all reviews with pagination and filtering
  * @route GET /api/reviews
  * @access Public
@@ -408,6 +639,8 @@ const unlikeReview = async (req, res) => {
 module.exports = {
   createReview,
   getReviews,
+  getGlobalFeed,
+  getFriendsFeed,
   getReview,
   updateReview,
   deleteReview,

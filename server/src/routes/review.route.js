@@ -4,6 +4,8 @@ const { requireAuth } = require('@clerk/express');
 const {
   createReview,
   getReviews,
+  getGlobalFeed,
+  getFriendsFeed,
   getReview,
   updateReview,
   deleteReview,
@@ -35,6 +37,28 @@ router.post(
   requireAuth(),
   validateBody(createReviewSchema),
   createReview
+);
+
+/**
+ * @route   GET /api/reviews/feed/global
+ * @desc    Get global feed (all reviews)
+ * @access  Public
+ */
+router.get(
+  '/feed/global',
+  requireAuth(),
+  getGlobalFeed
+);
+
+/**
+ * @route   GET /api/reviews/feed/friends
+ * @desc    Get friends feed (only reviews from friends)
+ * @access  Private
+ */
+router.get(
+  '/feed/friends',
+  requireAuth(),
+  getFriendsFeed
 );
 
 /**

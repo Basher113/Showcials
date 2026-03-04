@@ -1,5 +1,6 @@
 const prisma = require('../lib/prisma.lib');
 const { logInfo, logError, logWarn } = require('../lib/logger.lib');
+const {getFriendshipStatus} = require("../services/friendship.service");
 
 /**
  * Get user by username
@@ -10,6 +11,7 @@ const { logInfo, logError, logWarn } = require('../lib/logger.lib');
 const getUserByUsername = async (req, res) => {
   try {
     const { username } = req.params;
+    const currentUserId = req.user?.id;
 
     const user = await prisma.user.findFirst({
       where: {
@@ -54,6 +56,9 @@ const getUserByUsername = async (req, res) => {
     const followersCount = user._count.friendshipReceived;
     const followingCount = user._count.friendshipRequests;
 
+    // Get friendship status if current user is authenticated
+    const friendshipInfo = await getFriendshipStatus(currentUserId, user.id);
+    
     const userData = {
       id: user.id,
       username: user.username,
@@ -67,6 +72,8 @@ const getUserByUsername = async (req, res) => {
         followers: followersCount,
         following: followingCount,
       },
+      friendshipStatus: friendshipInfo?.status || null,
+      friendshipId: friendshipInfo?.friendshipId || null,
     };
 
     logInfo('Fetched user profile', { username });
