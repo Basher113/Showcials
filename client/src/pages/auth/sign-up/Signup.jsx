@@ -7,7 +7,7 @@ const SignUpPage = () => {
         routing="path"
         path="/auth/sign-up"
         signInUrl="/auth/sign-in"
-        forceRedirectUrl="/dashboard"
+        forceRedirectUrl="/"
       />
     </div>
   );

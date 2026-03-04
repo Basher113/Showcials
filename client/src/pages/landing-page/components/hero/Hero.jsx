@@ -29,7 +29,7 @@ const Hero = () => {
       <S.HeroBg aria-hidden="true">
         {posters.map((url, index) => (
           <S.HeroPoster key={index}>
-            <img src={url} alt="" />
+            <img src={url} alt={`poster-${index}`} />
           </S.HeroPoster>
         ))}
       </S.HeroBg>
@@ -46,7 +46,7 @@ const Hero = () => {
         </S.Eyebrow>
 
         <S.HeroH1>
-          Watch together.<br /><em>Think together.</em>
+          For those who love shows.
         </S.HeroH1>
 
         <S.HeroP>

@@ -11,7 +11,7 @@ const SignInPage = () => {
         routing="path"
         path="/auth/sign-in"
         signUpUrl="/auth/sign-up"
-        forceRedirectUrl={redirectUrl || "/feed"}
+        forceRedirectUrl={redirectUrl || "/"}
       />
     </div>
   );
